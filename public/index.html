@@ -441,7 +441,7 @@
     var box = $("presets");
     PRESETS.forEach(function (p) {
       var b = el("button", "btn"); b.type = "button"; b.dataset.id = p.id;
-      b.appendChild(el("span", null, p.name)); var s = el("span", null, p.sub); s.style.opacity = ".75"; s.style.fontSize = ".8rem"; b.appendChild(s);
+      b.appendChild(el("span", null, p.name)); var s = el("span", null, p.sub); s.style.opacity = ".92"; s.style.fontSize = ".8rem"; b.appendChild(s);
       b.addEventListener("click", function () { Object.assign(state, p.v); save(); renderBudget(); syncTrip(p.v); });
       box.appendChild(b);
     });
