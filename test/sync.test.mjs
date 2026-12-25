@@ -104,6 +104,28 @@ test("the Mexico app and the trip planner save at the same moment", { skip: !exi
   assert.deepEqual([now.places[0].status, now.settings.trip.countA], ["been", 5]);
 });
 
+test("a first tick while the Mexico app imports the list adds the place once", { skip: !existsSync(MEXICO) && "kasidit_mexico is not on this machine" }, async () => {
+  const { createSync } = await import(new URL("sync.js", MEXICO));
+  const { mergeMexico, makeBlank, normalize } = await import(new URL("model.js", MEXICO));
+  await save(record());
+  const app = createSync({ url: PATH, initial: makeBlank(), merge: mergeMexico, getToken: async () => token, fetch: (...a) => w.fetch(...a), delay: 1e6, retry: 1e6 });
+  const importList = async (...names) => {
+    app.update((s) => ({ ...normalize(s), places: [...normalize(s).places, ...names.map((name) => ({ id: "app-" + name, name, status: "want" }))] }));
+    await app.sync();
+  };
+  const p = page();
+  await Promise.all([synced(p), app.sync(true)]);
+  p.net.beforePut = () => importList("Park"); // the app is first
+  p.tick("Park");
+  await until(() => p.net.puts === 2, "second try");
+  await synced(p);
+  p.tick("Zoo"); // the page is first
+  await synced(p);
+  await importList("Zoo", "Tower");
+  const now = await load();
+  assert.deepEqual(now.places.map((x) => [x.name, x.status]).sort(), [["Museum", "want"], ["Park", "been"], ["Tower", "want"], ["Zoo", "been"]]);
+});
+
 test("two open pages change different places and different budget fields", async () => {
   await save(record());
   const [a, b] = [page(), page()];
