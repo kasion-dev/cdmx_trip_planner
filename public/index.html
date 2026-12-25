@@ -11,6 +11,14 @@
 <meta name="theme-color" content="#c2185b">
 <meta name="apple-mobile-web-app-title" content="CDMX">
 <meta name="description" content="แผนเดินเที่ยวเม็กซิโกซิตี้ 2 คน: เส้นทางเดินพร้อม Google Maps, รายการสถานที่, และเครื่องคิดงบ">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cdmx.kasion.dev/">
+<meta property="og:title" content="CDMX เดินเที่ยว">
+<meta property="og:description" content="แผนเดินเที่ยวเม็กซิโกซิตี้ 2 คน: เส้นทางเดินพร้อม Google Maps, รายการสถานที่, และเครื่องคิดงบ">
+<meta property="og:image" content="https://cdmx.kasion.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -38,7 +46,8 @@
 
   /* hero */
   .hero { position: relative; overflow: hidden; color: #fff;
-    background: linear-gradient(135deg, var(--rosa) 0%, var(--terra) 55%, var(--gold) 100%); }
+    /* white text: the deep colours in dark mode, too */
+    background: linear-gradient(135deg, #c2185b 0%, #c4552c 55%, #b7791f 100%); }
   .hero::after { content: ""; position: absolute; inset: 0; opacity: .14;
     background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 0); background-size: 18px 18px; }
   .hero .wrap { position: relative; z-index: 1; padding-top: 48px; padding-bottom: 40px; }
@@ -65,7 +74,7 @@
   @media (min-width: 780px) { .g2 { grid-template-columns: 1.15fr .85fr; } .g3 { grid-template-columns: repeat(3, 1fr); } }
   .note { color: var(--muted); font-size: .86rem; }
   .chip { display: inline-flex; align-items: center; gap: 4px; font-size: .76rem; padding: 2px 10px; border-radius: 999px; background: var(--chip); color: var(--accent); border: 1px solid var(--line); }
-  .chip.warn { color: var(--terra); }
+  .chip.warn { color: color-mix(in srgb, var(--terra) 80%, var(--ink)); }
 
   /* controls */
   .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
@@ -96,12 +105,12 @@
   ol.tl li:first-child::before { border-color: var(--teal); }
   ol.tl li:last-child::before { border-color: var(--rosa); }
   .route .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .badge { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--rosa), var(--terra)); }
+  .badge { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; color: #fff; background: linear-gradient(135deg, #c2185b, #c4552c); }
 
   /* places */
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
   .toolbar input { max-width: 260px; margin: 0; }
-  .grp { margin: 22px 0 6px; font-weight: 700; color: var(--terra); font-size: .95rem; }
+  .grp { margin: 22px 0 6px; font-weight: 700; color: color-mix(in srgb, var(--terra) 80%, var(--ink)); font-size: .95rem; }
   ul.places { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
   @media (min-width: 780px) { ul.places { grid-template-columns: 1fr 1fr; } }
   ul.places li { display: flex; gap: 10px; align-items: flex-start; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
@@ -170,7 +179,7 @@
     <h2>เข้าสู่ระบบก่อน</h2>
     <p class="note" id="gateTxt">ใช้ Gmail เดียวกับ mexico.kasion.dev ที่ไปแล้วและงบเที่ยวจะเป็นข้อมูลชุดเดียวกันทั้งสองเว็บ</p>
     <button type="button" class="btn primary" id="signIn" disabled>เข้าสู่ระบบด้วย Gmail</button>
-    <div class="err" id="gateErr"></div>
+    <div class="err" id="gateErr" role="alert"></div>
   </div>
 </div>
 
@@ -203,11 +212,11 @@
     <div class="grid g2">
       <div class="card">
         <div class="presets" id="presets" role="group" aria-label="ชุดค่าสำเร็จรูป"></div>
-        <div class="field"><div class="lab"><span>เที่ยวแบบมีค่าใช้จ่าย (ครั้ง/เดือน)</span><b id="vA"></b></div><input type="range" id="countA" min="0" max="8" step="1"></div>
-        <div class="field"><div class="lab"><span>ค่าใช้จ่ายต่อครั้ง (2 คน, เปโซ)</span><b id="vCostA"></b></div><input type="range" id="costA" min="150" max="1500" step="50"></div>
-        <div class="field"><div class="lab"><span>เดินเที่ยวแบบประหยัด (ครั้ง/เดือน)</span><b id="vB"></b></div><input type="range" id="countB" min="0" max="8" step="1"></div>
-        <div class="field"><div class="lab"><span>ค่าใช้จ่ายต่อครั้งแบบประหยัด</span><b id="vCostB"></b></div><input type="range" id="costB" min="0" max="500" step="10"></div>
-        <div class="field"><div class="lab"><span>ระยะเวลา</span><b id="vM"></b></div><input type="range" id="months" min="1" max="36" step="1"></div>
+        <div class="field"><div class="lab"><span>เที่ยวแบบมีค่าใช้จ่าย (ครั้ง/เดือน)</span><b id="vA"></b></div><input type="range" aria-label="เที่ยวแบบมีค่าใช้จ่าย (ครั้ง/เดือน)" id="countA" min="0" max="8" step="1"></div>
+        <div class="field"><div class="lab"><span>ค่าใช้จ่ายต่อครั้ง (2 คน, เปโซ)</span><b id="vCostA"></b></div><input type="range" aria-label="ค่าใช้จ่ายต่อครั้ง (2 คน, เปโซ)" id="costA" min="150" max="1500" step="50"></div>
+        <div class="field"><div class="lab"><span>เดินเที่ยวแบบประหยัด (ครั้ง/เดือน)</span><b id="vB"></b></div><input type="range" aria-label="เดินเที่ยวแบบประหยัด (ครั้ง/เดือน)" id="countB" min="0" max="8" step="1"></div>
+        <div class="field"><div class="lab"><span>ค่าใช้จ่ายต่อครั้งแบบประหยัด</span><b id="vCostB"></b></div><input type="range" aria-label="ค่าใช้จ่ายต่อครั้งแบบประหยัด" id="costB" min="0" max="500" step="10"></div>
+        <div class="field"><div class="lab"><span>ระยะเวลา</span><b id="vM"></b></div><input type="range" aria-label="ระยะเวลา" id="months" min="1" max="36" step="1"></div>
         <div class="inputs">
           <label>เงินที่ใช้ได้ต่อเดือน (เปโซ)<input type="number" id="freeCash" min="0" step="100" placeholder="ไม่บังคับ"></label>
           <label>เป้าหมายที่อยากเทียบ (บาท)<input type="number" id="goalThb" min="0" step="1000" placeholder="ไม่บังคับ"></label>
@@ -384,25 +393,31 @@
       box.appendChild(b);
     });
     syncFilters();
-    $("q").addEventListener("input", function (e) { query = e.target.value.trim().toLowerCase(); renderPlaces(); });
+    $("q").addEventListener("input", function (e) { query = plain(e.target.value.trim()); renderPlaces(); });
   }
   function syncFilters() {
     Array.prototype.forEach.call($("filters").children, function (b) { b.setAttribute("aria-pressed", b.dataset.f === filter ? "true" : "false"); });
   }
+  // "zocalo" finds "Zócalo": a Thai keyboard has no accents.
+  function plain(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function renderPlaces() {
-    var box = $("placeList"); box.textContent = "";
+    var box = $("placeList");
+    // The list is built anew; a keyboard stays on its place, or on the one that took it.
+    var boxes = function () { return Array.prototype.slice.call(box.querySelectorAll("input")); };
+    var held = document.activeElement, at = boxes().indexOf(held);
+    box.textContent = "";
     var last = "", ul = null, shown = 0;
     PLACES.forEach(function (p, i) {
       if (filter === "todo") { if (done[p.n]) return; }
       else if (filter !== "all" && p.t !== filter) return;
-      if (query && (p.n + " " + p.m).toLowerCase().indexOf(query) < 0) return;
+      if (query && plain(p.n + " " + p.m).indexOf(query) < 0) return;
       if (p.g !== last) { box.appendChild(el("div", "grp", G[p.g])); ul = el("ul", "places"); box.appendChild(ul); last = p.g; }
       var li = el("li", done[p.n] ? "done" : "");
       var cb = el("input"); cb.type = "checkbox"; cb.id = "pl" + i; cb.checked = !!done[p.n];
       var lb = el("label"); lb.htmlFor = cb.id;
       lb.appendChild(el("div", "t", p.n)); lb.appendChild(el("div", "note", p.c));
       var a = el("a", "map", "แผนที่ ↗"); a.href = searchUrl(p.m); a.target = "_blank"; a.rel = "noopener";
-      a.setAttribute("aria-label", "เปิด " + p.n + " ใน Google Maps");
+      a.setAttribute("aria-label", "แผนที่ ↗ " + p.n + " ใน Google Maps");
       if (done[p.n] && dates[p.n]) lb.appendChild(el("div", "when", "ไปแล้ว " + thDate(dates[p.n])));
       cb.addEventListener("change", function () {
         done[p.n] = cb.checked;
@@ -413,6 +428,7 @@
       li.appendChild(cb); li.appendChild(lb); li.appendChild(a); ul.appendChild(li); shown++;
     });
     if (!shown) box.appendChild(el("p", "note", "ไม่มีรายการที่ตรงกับตัวกรองนี้"));
+    if (at >= 0) { var now = boxes(), next = $(held.id) || now[Math.min(at, now.length - 1)]; if (next) next.focus({ preventScroll: true }); }
   }
   function renderProgress() {
     var n = PLACES.filter(function (p) { return done[p.n]; }).length;
@@ -435,6 +451,7 @@
     ["freeCash", "goalThb", "rate"].forEach(function (k) {
       $(k).addEventListener("input", function () {
         var v = Number($(k).value || 0);
+        if (k === "rate" && !v) return; // empty while a new rate is typed: 0 baht for a peso is none
         if (isFinite(v) && v >= 0) { state[k] = v; save(); renderBudget(true); syncTrip({ [k]: v }); }
       });
     });
@@ -506,6 +523,11 @@
       save(); renderPlaces(); renderProgress(); renderBudget();
     }
   };
+
+  // Without the sign-in library the button below can never work: say so.
+  window.addEventListener("error", function (e) {
+    if (e.target && e.target.type === "module") $("gateErr").textContent = "โหลดระบบเข้าสู่ระบบไม่ได้ ตรวจสัญญาณอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่";
+  }, true);
 
   load();
   buildRoutes();
@@ -692,9 +714,13 @@ $("signIn").addEventListener("click", async () => {
   try { await signInWithPopup(auth, provider); }
   catch (e) {
     const code = (e && e.code) || "";
-    $("gateErr").textContent = code === "auth/unauthorized-domain"
-      ? "ยังไม่ได้เพิ่ม cdmx.kasion.dev ใน Firebase Authorized domains"
-      : "เข้าสู่ระบบไม่สำเร็จ: " + (code || (e && e.message) || "unknown");
+    $("gateErr").textContent = {
+      "auth/unauthorized-domain": "ยังไม่ได้เพิ่ม cdmx.kasion.dev ใน Firebase Authorized domains",
+      "auth/popup-closed-by-user": "หน้าต่างเข้าสู่ระบบถูกปิดก่อนเสร็จ กดปุ่มอีกครั้งเพื่อลองใหม่",
+      "auth/cancelled-popup-request": "หน้าต่างเข้าสู่ระบบถูกปิดก่อนเสร็จ กดปุ่มอีกครั้งเพื่อลองใหม่",
+      "auth/popup-blocked": "เบราว์เซอร์บล็อกหน้าต่างเข้าสู่ระบบ อนุญาตป๊อปอัปของเว็บนี้แล้วกดอีกครั้ง",
+      "auth/network-request-failed": "เชื่อมต่ออินเทอร์เน็ตไม่ได้ ตรวจสัญญาณแล้วลองใหม่",
+    }[code] || "เข้าสู่ระบบไม่สำเร็จ: " + (code || (e && e.message) || "unknown");
   }
 });
 $("signOut").addEventListener("click", () => signOut(auth));

@@ -16,7 +16,7 @@ npx wrangler dev     # http://localhost:8787
 
 The page stays locked until you sign in. Local data stays in the browser, because `OWNER_EMAILS` is not set locally.
 
-`npm test` checks that saves from several devices and from the Mexico app keep each other's changes, with invented data in a local database. The test with the real Mexico app code runs only when `kasidit_mexico` is at `../../Github/kasidit_mexico`.
+`npm test` checks the search, and that saves from several devices and from the Mexico app keep each other's changes, with invented data in a local database. The test with the real Mexico app code runs only when `kasidit_mexico` is at `../../Github/kasidit_mexico`.
 
 ## Deploy
 
