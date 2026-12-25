@@ -1,0 +1,7 @@
+# Read by Cloudflare, never sent to visitors. No script-src here: the Google
+# sign-in cannot be tested without an account, and a wrong rule would lock it.
+/*
+  Content-Security-Policy: base-uri 'none'; object-src 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
