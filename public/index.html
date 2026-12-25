@@ -524,9 +524,10 @@
     }
   };
 
-  // Without the sign-in library the button below can never work: say so.
+  // Without the sign-in library the button below can never work: say so. (A module
+  // with an address is not ours: Cloudflare adds one that ad blockers stop.)
   window.addEventListener("error", function (e) {
-    if (e.target && e.target.type === "module") $("gateErr").textContent = "โหลดระบบเข้าสู่ระบบไม่ได้ ตรวจสัญญาณอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่";
+    if (e.target && e.target.type === "module" && !e.target.src) $("gateErr").textContent = "โหลดระบบเข้าสู่ระบบไม่ได้ ตรวจสัญญาณอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่";
   }, true);
 
   load();
