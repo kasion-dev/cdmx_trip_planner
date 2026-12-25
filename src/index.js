@@ -51,6 +51,38 @@ function isOwner(auth, env) {
   return auth.emailVerified === true && allow.includes(auth.email);
 }
 
+/** Version of a stored document: a hash of its text, so no extra column is needed. */
+async function revOf(text) {
+  if (text == null) return null;
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Saves only when the stored document is still the one the client started from
+ * ("none" = the client saw no document). Returns false when another device or
+ * app saved in between. The WHERE clause compares the full text, so nothing can
+ * slip in between the read and the write.
+ */
+async function saveIfUnchanged(env, { uid, key, email, text, baseRev }) {
+  if (baseRev === "none") {
+    const res = await env.DB.prepare(
+      "INSERT INTO kv (user_id, key, value, email, updated_at) VALUES (?, ?, ?, ?, datetime('now')) ON CONFLICT(user_id, key) DO NOTHING"
+    )
+      .bind(uid, key, text, email)
+      .run();
+    return res.meta.changes > 0;
+  }
+  const row = await env.DB.prepare("SELECT value FROM kv WHERE user_id = ? AND key = ?").bind(uid, key).first();
+  if (!row || (await revOf(row.value)) !== baseRev) return false;
+  const res = await env.DB.prepare(
+    "UPDATE kv SET value = ?, email = ?, updated_at = datetime('now') WHERE user_id = ? AND key = ? AND value = ?"
+  )
+    .bind(text, email, uid, key, row.value)
+    .run();
+  return res.meta.changes > 0;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -77,6 +109,7 @@ export default {
         return Response.json({
           value: row ? JSON.parse(row.value) : null,
           updatedAt: row ? row.updated_at : null,
+          rev: await revOf(row?.value),
           owner: true,
         });
       }
@@ -92,13 +125,24 @@ export default {
         } catch {
           return new Response("invalid json", { status: 400 });
         }
-        await env.DB.prepare(
-          "INSERT INTO kv (user_id, key, value, email, updated_at) VALUES (?, ?, ?, ?, datetime('now')) " +
-            "ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value, email = excluded.email, updated_at = excluded.updated_at"
-        )
-          .bind(uid, key, JSON.stringify(value), email)
-          .run();
-        return Response.json({ ok: true });
+        const text = JSON.stringify(value);
+        const baseRev = request.headers.get("x-base-rev");
+        if (baseRev) {
+          const saved = await saveIfUnchanged(env, { uid, key, email, text, baseRev });
+          if (!saved) {
+            const now = await env.DB.prepare("SELECT value FROM kv WHERE user_id = ? AND key = ?").bind(uid, key).first();
+            return Response.json({ value: now ? JSON.parse(now.value) : null, rev: await revOf(now?.value) }, { status: 409 });
+          }
+        } else {
+          // Clients that do not name a version (older copies still open, other sites): save as before.
+          await env.DB.prepare(
+            "INSERT INTO kv (user_id, key, value, email, updated_at) VALUES (?, ?, ?, ?, datetime('now')) " +
+              "ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value, email = excluded.email, updated_at = excluded.updated_at"
+          )
+            .bind(uid, key, text, email)
+            .run();
+        }
+        return Response.json({ ok: true, rev: await revOf(text) });
       }
 
       return new Response("method not allowed", { status: 405 });

@@ -16,6 +16,8 @@ npx wrangler dev     # http://localhost:8787
 
 The page stays locked until you sign in. Local data stays in the browser, because `OWNER_EMAILS` is not set locally.
 
+`npm test` checks that saves from several devices and from the Mexico app keep each other's changes, with invented data in a local database. The test with the real Mexico app code runs only when `kasidit_mexico` is at `../../Github/kasidit_mexico`.
+
 ## Deploy
 
 By hand:
@@ -32,6 +34,8 @@ npm run deploy
 ## Good to know
 
 - The D1 database `kasidit-money-db` belongs to the `kasidit-money` project, and so do its migrations. Never add or run migrations from here.
-- This Worker reads and writes only the `mexico_state` key, which it shares with `kasidit_mexico` (mexico.kasion.dev). Before every save, the page reads the latest record and changes only the places and `settings.trip` it touched. Keep it that way, or edits made in the other app are lost.
+- This Worker reads and writes only the `mexico_state` key, which it shares with `kasidit_mexico` (mexico.kasion.dev). Before every save, the page reads the latest record, changes only the places and `settings.trip` fields it touched, and sends the version it read (`x-base-rev`). When something else was saved in between, the Worker answers 409 with the newer record and the page puts the same edits on top of it. Keep it that way, or edits made in the other app are lost.
+- A save without `x-base-rev` still replaces the whole record, so pages opened before this version keep working. They can still overwrite a change made in the moment between their read and their save, until they are reloaded.
+- `revOf` and `saveIfUnchanged` in `src/index.js` are copies from `kasidit_mexico`. Keep them equal.
 - Places are matched by exact name. `kasidit_mexico` carries its own copy of the list, so rename a place in both projects. A saved visit stays under the old name.
 - A new hostname must be added to the authorized domains in Firebase Authentication, or sign-in fails.
